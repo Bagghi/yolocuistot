@@ -14,9 +14,9 @@ PORT = 8000
 
 # Détection
 CAMERA_INDEX = 1                  # 0 = webcam par défaut, 1 = webcam USB externe, etc.
-# MODELE_YOLO = "yoloe-26l-seg.pt"  # téléchargé automatiquement au premier lancement (internet requis une fois)# 
+MODELE_YOLO = "yoloe-26l-seg.pt"  # téléchargé automatiquement au premier lancement (internet requis une fois)# 
                                     # Tailles : n, s, m, l, x. Sur la RTX 4060 : l ≈ 47 img/s, x ≈ 32 img/s.
-MODELE_YOLO = "yoloe-26x-seg.pt"                                     
+# MODELE_YOLO = "yoloe-26x-seg.pt"                                     
 PROMPTS_TEXTE = True              # True : YOLOE pré-entraîné guidé par le champ "prompt_yolo" des fiches aliments.
                                   # False : modèle réentraîné dont les classes sont directement les "classe_yolo".
 RESOLUTION_CAMERA = (1280, 720)   # demandée à la caméra (sans réglage, OpenCV prend 640x480 et peut rogner l'image)
