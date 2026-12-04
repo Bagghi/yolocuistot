@@ -133,6 +133,7 @@ async function chargerRecette(resultat) {
   } catch (erreur) {
     arreterAttente();
     document.getElementById("message-attente").textContent = `Recette impossible : ${erreur.message}`;
+    document.getElementById("bouton-terminer").disabled = false;  // la partie peut quand même être enregistrée
   }
 }
 
@@ -140,7 +141,8 @@ document.getElementById("bouton-terminer").addEventListener("click", async (e) =
   const bouton = e.currentTarget;
   bouton.disabled = true;
   try {
-    await api("/api/terminer", { id: Partie.lire().resultat.id });
+    const resultat = Partie.lire().resultat;
+    await api("/api/terminer", { id: resultat.id, resultat });
     Partie.vider();
     location.href = "/";
   } catch (erreur) {

@@ -52,12 +52,46 @@ liste.addEventListener("click", (e) => {
   afficherAssiette();
 });
 
+// Recherche : ne garde dans la liste déroulante que les aliments dont le nom contient le texte tapé
+// (sans tenir compte des accents ni des majuscules) et sélectionne le premier. Entrée = Ajouter.
+const recherche = document.getElementById("recherche-aliment");
+const sansAccents = (texte) => texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  .replace(/\u0153/g, "oe").replace(/\u00e6/g, "ae");
+let optionsAliments = "";
+
+function filtrerAliments() {
+  const choix = document.getElementById("choix-aliment");
+  const texte = sansAccents(recherche.value.trim());
+  if (!texte) {
+    choix.innerHTML = optionsAliments;
+    return;
+  }
+  const trouves = Object.values(aliments)
+    .filter((a) => sansAccents(a.nom).includes(texte))
+    .sort((a, b) => sansAccents(a.nom).indexOf(texte) - sansAccents(b.nom).indexOf(texte) || a.nom.localeCompare(b.nom, "fr"));
+  choix.innerHTML = trouves.length
+    ? trouves.map((a) => `<option value="${esc(a.classe_yolo)}">${esc(a.nom)}</option>`).join("")
+    : '<option value="">Aucun aliment trouvé</option>';
+}
+
+recherche.addEventListener("input", filtrerAliments);
+recherche.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    document.getElementById("bouton-ajouter").click();
+  }
+});
+
 document.getElementById("bouton-ajouter").addEventListener("click", () => {
   const classe = document.getElementById("choix-aliment").value;
   if (!classe) return;
   ajustes.add(classe);
   assiette[classe] = Math.min((assiette[classe] || 0) + 1, 20);
   afficherAssiette();
+  if (recherche.value) {
+    recherche.value = "";
+    filtrerAliments();
+  }
 });
 
 boutonValider.addEventListener("click", () => {
@@ -123,7 +157,7 @@ async function demarrer() {
   const profil = listeProfils.find((p) => p.id === partie.profil_id);
   document.getElementById("carte-mission").innerHTML = profil ? carteProfil(profil, { compacte: true }) : "";
 
-  document.getElementById("choix-aliment").innerHTML =
+  optionsAliments = document.getElementById("choix-aliment").innerHTML =
     '<option value="">— Choisir un aliment —</option>' +
     [...listeAliments]
       .sort((a, b) => a.nom.localeCompare(b.nom, "fr"))

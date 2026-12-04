@@ -138,6 +138,11 @@ class DemandeIdentifiant(BaseModel):
     id: str
 
 
+class DemandeTerminer(BaseModel):
+    id: str
+    resultat: dict | None = None  # copie gardée par le navigateur, si le serveur a redémarré entre-temps
+
+
 # Résultats calculés mais pas encore validés par « Terminer ».
 _resultats_en_attente: dict[str, dict] = {}
 
@@ -188,11 +193,21 @@ def creer_recette(demande: DemandeIdentifiant):
 
 
 @app.post("/api/terminer")
-def terminer(demande: DemandeIdentifiant):
-    resultat = _resultat_en_attente(demande.id)
-    if resultat["recette"] is None:
-        raise HTTPException(409, "La recette n'est pas encore prête")
-    stockage.ajouter_score(_resultats_en_attente.pop(demande.id))
+def terminer(demande: DemandeTerminer):
+    copie = demande.resultat if demande.resultat and demande.resultat.get("id") == demande.id else None
+    if demande.id in _resultats_en_attente:
+        resultat = _resultats_en_attente.pop(demande.id)
+        if resultat["recette"] is None and copie:
+            resultat["recette"] = copie.get("recette")
+    elif any(s.get("id") == demande.id for s in stockage.lire_scores()):
+        return {"ok": True}  # déjà enregistré (double clic, page rechargée)
+    elif copie:
+        # Le serveur a redémarré pendant que la page résultat était ouverte : on garde la copie du navigateur.
+        resultat = copie
+    else:
+        raise HTTPException(404, "Résultat introuvable (le serveur a peut-être redémarré)")
+    # Même sans recette (IA indisponible et erreur), la partie est enregistrée.
+    stockage.ajouter_score(resultat)
     return {"ok": True}
 
 

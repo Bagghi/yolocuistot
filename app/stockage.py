@@ -17,7 +17,9 @@ def lire_scores():
     if not FICHIER_SCORES.exists():
         return []
     with open(FICHIER_SCORES, encoding="utf-8") as f:
-        return json.load(f)
+        texte = f.read()
+    # Fichier vidé à la main pour remettre le tableau à zéro : aucun score.
+    return json.loads(texte) if texte.strip() else []
 
 
 def ajouter_score(entree):

@@ -7,6 +7,7 @@ Le serveur web lit l'image et le comptage lissé des aliments quand le navigateu
 Si le modèle ou la caméra ne sont pas disponibles, l'application reste utilisable :
 les élèves peuvent ajouter les aliments à la main.
 """
+import ctypes
 import hashlib
 import json
 import logging
@@ -26,6 +27,20 @@ from .config import (CAMERA_INDEX, DELAI_ARRET_CAMERA, DEMI_PRECISION, DEVICE, D
 journal = logging.getLogger(__name__)
 
 PRECISION = 16 if DEMI_PRECISION else None  # 16 bits sur la carte graphique, sinon 32 bits
+
+
+def _garder_ecran_allume(actif):
+    """Windows : pas d'extinction de l'écran ni de mise en veille tant que la caméra tourne.
+
+    Sans cela, l'écran s'éteint quand personne ne touche la souris (protection OLED d'ASUS)
+    et l'utilitaire ASUS met alors le PC en veille prolongée, la détection étant jugée anormale.
+    La demande vaut pour le thread appelant : à appeler depuis le thread caméra.
+    """
+    try:
+        # ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED, ou ES_CONTINUOUS seul pour relâcher.
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000003 if actif else 0x80000000)
+    except (AttributeError, OSError):
+        pass  # autre système que Windows
 
 # Couleurs foncées et saturées : bien visibles sur l'image, et le texte blanc des étiquettes reste lisible.
 COULEURS = [
@@ -249,6 +264,7 @@ class Detecteur:
                 continue
 
             self.resolution = (int(camera.get(cv2.CAP_PROP_FRAME_WIDTH)), int(camera.get(cv2.CAP_PROP_FRAME_HEIGHT)))
+            _garder_ecran_allume(True)
             journal.info("Caméra %s ouverte en %sx%s", index, *self.resolution)
             self.etat = "détection" if modele else "caméra seule"
             self.message_camera = ""
@@ -277,6 +293,7 @@ class Detecteur:
                         debut_mesure, images_mesure, yolo_mesure = time.monotonic(), 0, self._nb_yolo
             finally:
                 camera.release()
+                _garder_ecran_allume(False)
                 journal.info("Caméra %s fermée", index)
                 # Le groupe suivant repart d'un comptage vide.
                 with self._verrou:

@@ -34,6 +34,16 @@ function apportPrincipal(aliment) {
   return `surtout des ${liste}`;
 }
 
+// L'écran reste allumé tant qu'une page de l'appli est affichée (sinon l'écran s'éteint
+// pendant que les élèves posent leurs aliments, et l'ordinateur peut se mettre en veille).
+async function garderEcranAllume() {
+  try {
+    if (document.visibilityState === "visible" && navigator.wakeLock) await navigator.wakeLock.request("screen");
+  } catch {}
+}
+garderEcranAllume();
+document.addEventListener("visibilitychange", garderEcranAllume);
+
 function esc(valeur) {
   return String(valeur ?? "").replace(/[&<>"']/g, (c) => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]

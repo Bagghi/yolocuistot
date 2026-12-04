@@ -10,6 +10,7 @@
 
 ## Sommaire
 
+- [Sommaire](#sommaire)
 - [Le projet](#le-projet)
 - [Objectifs](#objectifs)
 - [Déroulé de l'atelier](#déroulé-de-latelier)
@@ -18,6 +19,7 @@
 - [Installation](#installation)
 - [Lancement](#lancement)
 - [Configuration](#configuration)
+  - [Photos d'exemple (prompts visuels)](#photos-dexemple-prompts-visuels)
 - [Organisation du dépôt](#organisation-du-dépôt)
 - [Le calcul du score](#le-calcul-du-score)
 - [Données et vie privée](#données-et-vie-privée)
@@ -29,10 +31,11 @@
 ## Le projet
 
 **YOLO cuisto** est un atelier conçu par cinq doctorants de l'**Université des Antilles** pour la **Fête de la Science 2026**.
-Il s'adresse à des groupes de collégiens et de lycéens qui passent environ 15 minutes sur le stand.
+Il s'adresse à des groupes d'élèves, de l'école primaire au lycée, et à leurs enseignants, qui passent environ 15 minutes sur le stand.
+Le jour de l'atelier, des étudiants de licence sont aussi venus le découvrir.
 
-Les élèves deviennent l'équipe cuisine de leur collège. Le groupe tire une fiche profil, élève ou professionnel du collège
-(la coureuse de fond, la végétarienne, le candidat au bac, le prof de sport…) et doit composer,
+Les élèves deviennent l'équipe cuisine de leur établissement. Le groupe tire une fiche profil, élève ou professionnel
+(l'athlète, la végétarienne, le candidat au bac, le prof de sport…) et doit composer,
 avec des aliments factices de type dînette, **l'assiette de cantine la plus adaptée à ses besoins**.
 
 L'assiette passe ensuite devant une caméra : un modèle d'intelligence artificielle, **YOLO**,
@@ -40,8 +43,7 @@ reconnaît les aliments. L'application calcule un **score de proximité** avec l
 et propose une **recette inventée** à partir des aliments choisis.
 
 L'atelier met en valeur les domaines de recherche de l'équipe : l'informatique et l'intelligence artificielle,
-la bio-informatique et la biostatistique (vérification des aliments par leur ADN avec BLASTn)
-et les sciences de l'éducation (la cantine comme lieu d'apprentissage et de décision collective).
+la bio-informatique et la biostatistique, et les sciences de l'éducation (la cantine comme lieu d'apprentissage).
 
 ## Objectifs
 
@@ -51,7 +53,6 @@ et les sciences de l'éducation (la cantine comme lieu d'apprentissage et de dé
   Les élèves corrigent eux-mêmes la liste détectée.
 - **Sensibiliser à l'équilibre alimentaire** : composer un repas en fonction des besoins d'une personne
   (glucides, fibres, protéines, lipides).
-- **Vivre une décision collective** : le groupe doit se mettre d'accord sur la composition de l'assiette.
 - **Montrer la recherche en action** : relier une activité concrète à plusieurs disciplines scientifiques,
   y compris les sciences humaines et sociales.
 
@@ -59,14 +60,10 @@ et les sciences de l'éducation (la cantine comme lieu d'apprentissage et de dé
 
 | Étape | Ce qui se passe |
 | --- | --- |
-| 1. Accueil | Tirage de la fiche profil, choix d'un nom d'équipe |
-| 2. Composition | Le groupe compose son assiette avec la dînette |
-| 3. Vérification BLASTn | Chaque aliment est vérifié grâce à sa séquence d'ADN |
-| 4. Passage devant YOLO | Détection des aliments, correction de la liste, calcul du score |
-| 5. Sciences de l'éducation | Retour sur la manière dont le groupe a décidé |
-| 6. Recette | Découverte de la recette inventée et du classement |
-
-La vérification BLASTn se fait sur un poste à part : elle n'est pas intégrée à cette application.
+| 1. Accueil | Tirage de la fiche profil, explication du stand |
+| 2. Composition | Le groupe compose son assiette avec la dînette, avec une explication des macronutriments (glucides, fibres, protéines, lipides) et des autres éléments de la fiche |
+| 3. Passage devant YOLO | Choix du nom d'équipe, détection des aliments, correction de la liste, calcul du score |
+| 4. Recette et classement | Découverte de la recette inventée et du classement |
 
 ## Fonctionnement de l'application
 
@@ -106,8 +103,8 @@ L'application est un site web qui tourne sur l'ordinateur du stand. Elle comport
 | Recettes | [Gemini](https://ai.google.dev) (en ligne) et [Ollama](https://ollama.com) (en local) | Invention d'une recette qui combine les aliments de l'assiette. Si aucun modèle ne répond, une recette de secours est construite sans IA |
 | Stockage | Fichiers JSON | Fiches aliments et profils, scores de la journée |
 
-**Matériel utilisé sur le stand** : un ordinateur portable avec une carte graphique NVIDIA (RTX 4060, 8 Go),
-une webcam placée au-dessus du plan de travail et des aliments factices.
+**Matériel utilisé sur le stand** : deux ordinateurs portables avec une carte graphique NVIDIA
+(une RTX 4060 et une RTX 3050, 8 Go chacune), une webcam placée au-dessus du plan de travail et des aliments factices.
 
 ## Installation
 
@@ -169,8 +166,6 @@ Les fiches sont dans le dossier [`data/`](data/) et peuvent être modifiées san
 - [`contraintes_profils.json`](data/contraintes_profils.json) : pour chaque allergie et chaque interdit des fiches, les aliments qui déclenchent le malus ;
 - [`cahier_des_charges.json`](data/cahier_des_charges.json) : règles de la cantine.
 
-> ⚠️ Les valeurs nutritionnelles actuelles sont **provisoires** et doivent être validées avant le jour de l'atelier.
-
 ### Photos d'exemple (prompts visuels)
 
 Les aliments de dînette ne ressemblent pas toujours à ce que YOLOE a appris avec des mots (« pig », « carrot »).
@@ -223,19 +218,23 @@ FDS_yolocuistot/
 - Le tableau des scores ne contient que le **nom d'équipe** choisi par les élèves, la fiche tirée, l'assiette et la recette.
 - Pour la recette avec Gemini, seuls la **liste des aliments** et le **nom de la fiche profil** sont envoyés à Google.
   Avec Ollama, rien ne quitte l'ordinateur.
-- Pour remettre le tableau des scores à zéro, il suffit de supprimer le fichier `data/scores.json`.
+- Pour remettre le tableau des scores à zéro, il suffit de supprimer le fichier `data/scores.json` (ou de le vider).
 
 ## L'équipe
 
 L'atelier a été imaginé et animé par cinq doctorants de l'Université des Antilles :
 
+<p align="center">
+  <img src="equipe_yolo_cuistot.jpeg" alt="L'équipe YOLO cuisto sur le stand de la Fête de la Science" width="600">
+</p>
+
 | Doctorant·e | Domaine | Contribution à l'atelier |
 | --- | --- | --- |
 | **Ludivine** | Informatique | Détection des aliments avec YOLO, application web |
 | **Ruben** | Informatique | Détection des aliments avec YOLO, application web |
-| **Émilie** | Biostatistique | Vérification des aliments par BLASTn, validation des valeurs nutritionnelles |
-| **Anne-Sophie** | Bio-informatique | Vérification des aliments par BLASTn, validation des valeurs nutritionnelles |
-| **Janice** | Sciences de l'éducation et de la formation | La cantine comme espace éducatif, lecture de la décision collective |
+| **Émilie** | Biostatistique | Explication des macronutriments et des valeurs nutritionnelles |
+| **Anne-Sophie** | Bio-informatique | Explication des macronutriments et des valeurs nutritionnelles |
+| **Janice** | Sciences de l'éducation et de la formation | La cantine comme espace éducatif |
 
 ## Remerciements
 
@@ -243,4 +242,6 @@ Nous remercions chaleureusement :
 
 - la **[Fête de la Science](https://www.fetedelascience.fr)**, qui offre chaque année un espace de rencontre entre la recherche et le public ;
 - le **laboratoire LAMIA** (Laboratoire de Mathématiques Informatique et Applications) de l'Université des Antilles, pour son soutien ;
-- l'**Archipel des Sciences**, centre de culture scientifique, technique et industrielle de Guadeloupe, pour son accompagnement.
+- l'**Archipel des Sciences**, centre de culture scientifique, technique et industrielle de Guadeloupe, pour son accompagnement ;
+- **Monsieur Cholet et **Madame De La Cruz**, pour leur accompagnement administratif ;
+- les **agents de l'Université des Antilles** qui nous ont aidés à mettre en place les stands.
