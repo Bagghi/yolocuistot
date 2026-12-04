@@ -243,5 +243,5 @@ Nous remercions chaleureusement :
 - la **[Fête de la Science](https://www.fetedelascience.fr)**, qui offre chaque année un espace de rencontre entre la recherche et le public ;
 - le **laboratoire LAMIA** (Laboratoire de Mathématiques Informatique et Applications) de l'Université des Antilles, pour son soutien ;
 - l'**Archipel des Sciences**, centre de culture scientifique, technique et industrielle de Guadeloupe, pour son accompagnement ;
-- **Monsieur Cholet et **Madame De La Cruz**, pour leur accompagnement administratif ;
+- **Monsieur Cholet** et **Madame De La Cruz**, pour leur accompagnement administratif ;
 - les **agents de l'Université des Antilles** qui nous ont aidés à mettre en place les stands.
